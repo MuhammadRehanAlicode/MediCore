@@ -7,10 +7,18 @@ const KEYS = ['heart', 'brain', 'bone', 'smile', 'sun', 'steth', 'flower', 'ear'
 export const icon = (i) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[KEYS[i % 8]]}"/></svg>`;
 export const avatar = (n, big) => `<span class="avatar${big ? ' lg' : ''}" aria-hidden="true">${esc(n.replace('Dr. ', '').split(' ').map(w => w[0]).join('').slice(0, 2))}</span>`;
 export const deptName = (id) => find('departments', id)?.name ?? '';
-export const doctorCard = (d) => `<article class="card doc-card"><div class="doc-top">${avatar(d.name)}<div><h3>${esc(d.name)}</h3><p class="doc-meta">${esc(deptName(d.departmentId))}</p></div></div>
+const doctorPhotos = [
+  'photo-1559839734-2b71ea197ec2', 'photo-1612349317150-e413f6a5b16d',
+  'photo-1594824476967-48c8b964273f', 'photo-1582750433449-648ed127bb54'
+];
+export const doctorCard = (d) => {
+  const index = Math.max(0, Number(d.id?.match(/\d+$/)?.[0] ?? 1) - 1) % doctorPhotos.length;
+  const photo = `https://images.unsplash.com/${doctorPhotos[index]}?auto=format&fit=crop&w=160&h=160&q=80`;
+  return `<article class="card doc-card"><div class="doc-top"><img class="doc-photo" src="${photo}" alt="Photo of ${esc(d.name)}" loading="lazy"><div><h3>${esc(d.name)}</h3><p class="doc-meta">${esc(deptName(d.departmentId))}</p></div></div>
   <p class="doc-meta">${esc(d.qualifications)}<br>${d.experience} years experience</p>
   <p class="doc-meta"><span class="badge badge-success">${esc(d.days.join(', '))}</span></p>
   <div class="doc-actions"><a class="btn btn-secondary btn-sm" href="doctor-details.html?id=${d.id}">View profile</a><a class="btn btn-primary btn-sm" href="appointments.html?doctor=${d.id}">Book appointment</a></div></article>`;
+};
 const deptCard = (d, i) => `<a class="card dept-card" href="doctors.html?dept=${d.id}"><span class="icon-box">${icon(i)}</span><h3>${esc(d.name)}</h3><p>${esc(d.description)}</p></a>`;
 
 const logo = `<a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#7158E8"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#fff"/></svg>MediCore <span class="brand-sub">AuroraCare</span></a>`;
@@ -18,7 +26,7 @@ const links = [['index', 'Home'], ['about', 'About'], ['departments', 'Departmen
 document.getElementById('site-header').outerHTML = `<header class="site-header"><div class="container nav">${logo}
   <button class="btn btn-ghost nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-links">Menu</button>
   <nav aria-label="Main"><ul class="nav-links" id="nav-links" data-nav>${links.map(([h, t]) => `<li><a href="${h}.html">${t}</a></li>`).join('')}</ul></nav>
-  <div class="nav-cta"><a class="btn btn-secondary" href="login.html">Patient login</a><a class="btn btn-primary" href="appointments.html">Book appointment</a></div></div></header>`;
+  <div class="nav-cta"><a class="btn btn-secondary" href="login.html">Login</a><a class="btn btn-primary" href="appointments.html">Book appointment</a></div></div></header>`;
 document.getElementById('site-footer').outerHTML = `<footer class="site-footer"><div class="container"><div class="footer-grid">
   <div>${logo}<p style="margin-top:12px">Healthcare, Connected.</p></div>
   <div><h4>Explore</h4><ul>${links.map(([h, t]) => `<li><a href="${h}.html">${t}</a></li>`).join('')}</ul></div>
